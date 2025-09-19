@@ -68,7 +68,7 @@ async function generateRecommendation(imageBuffer, height, weight, occasion, des
             throw new Error(`Invalid desiredEffect: ${desiredEffect}`);
         }
         const prompt = [
-            { text: `Suggest an outfit for person in image. Height: ${height || 'not specified'}, weight: ${weight || 'not specified'}, occasion: ${occasion || 'casual'}. desired effect from outfit: ${desiredEffectMap[desiredEffect][occasion] || 'comfortable and stylish'}. Additional note: ${additionalNote || 'None'}. Styling preference: ${stylingPreference || 'None'}. in Why it works for you section give 1 or 2 line explaination on what is suggested and why it is suggested` },
+            { text: `Suggest an outfit for person in image. Height: ${height || 'not specified'}, weight: ${weight || 'not specified'}, occasion: ${occasion || 'casual'}. desired effect from outfit: ${desiredEffectMap[desiredEffect][occasion] || 'comfortable and stylish'}. Additional note: ${additionalNote || 'None'}. Styling preference: ${stylingPreference || 'None'}. in Why it works for you section list out each items suggested and explain why it is suggested in 1 or 2 line` },
             {
                 inlineData: {
                     mimeType: "image/png",
