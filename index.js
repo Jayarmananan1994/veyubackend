@@ -8,7 +8,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors({
-  origin: 'http://localhost:3000',
+  origin: ['http://localhost:3000', 'https://veyuapp.onrender.com'],
   credentials: true
 }));
 app.use(express.json());
@@ -22,10 +22,10 @@ const upload = multer({
 
 app.post('/api/generateRecommendation', upload.single('imageFile'), async (req, res) => {
   try {
-    const { height, weight, occasion, desiredEffect, additionalNote, stylingPreference } = req.body;
+    const { height, weight, occasion, desiredEffect, additionalNotes,noMakeup, noHairChange, minimalAccessories } = req.body;
     const imageFile = req.file;
 
-    console.log('Received data:', { height, weight, occasion, desiredEffect });
+    console.log('Received data:', { height, weight, occasion, desiredEffect, additionalNotes,noMakeup, noHairChange, minimalAccessories });
 
     if (!imageFile) {
       return res.status(400).json({
@@ -40,8 +40,10 @@ app.post('/api/generateRecommendation', upload.single('imageFile'), async (req, 
       weight,
       occasion,
       desiredEffect,
-      additionalNote,
-      stylingPreference
+      additionalNotes,
+      noMakeup==='true',
+      noHairChange==='true',
+      minimalAccessories==='true'
     );
     console.log('Generated recommendation:', result.recommendations);
 
@@ -63,8 +65,9 @@ app.post('/api/generateRecommendation', upload.single('imageFile'), async (req, 
     }
 
     const response = {
-      reasons: result.reasons,
+      reasons: result.whyItWorks,
       appreciationMessage: result.appreciationMessage,
+      recommendations: result.recommendations,
       generatedImage: newImage.success ? {
         imageData: newImage.imageData,
         mimeType: newImage.mimeType

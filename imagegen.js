@@ -7,10 +7,10 @@ const desiredEffectMap = {
         "Movie Outing": "Effortless Chic - Radiates natural grace and easy sophistication, giving an impression of thoughtful, yet unpretentious style.",
     },
     "Sexy Flex": {
-        "Clubbing" : "Sexy Flex - Channels bold sensuality and body confidence, designed to captivate and command attention with fearless allure.",
+        "Clubbing": "Sexy Flex - Channels bold sensuality and body confidence, designed to captivate and command attention with fearless allure.",
         "Date": "Sexy Flex - Implies intimate charm and playful seduction, balanced by a confident, vibrant presence.",
     },
-    "Classic Elegance":{
+    "Classic Elegance": {
         "Wedding": "Classic Elegance - Communicates timeless refinement and gentle confidence, signaling grace and respect for the occasion.",
         "Business": "Classic Elegance - Exudes professionalism fused with sophistication that commands respect while remaining approachable."
     },
@@ -52,7 +52,7 @@ const desiredEffectMap = {
         "Airport": "Casual Confidence - Embodies effortless adaptability, suggesting readiness and ease in any unfamiliar environment."
     },
     "Preppy Academia": {
-        "Casual Day Out":  "Preppy Academia - Projects youthful curiosity and a spirited sense of tradition with modern touches."
+        "Casual Day Out": "Preppy Academia - Projects youthful curiosity and a spirited sense of tradition with modern touches."
     }
 }
 
@@ -60,15 +60,54 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
 });
 
-async function generateRecommendation(imageBuffer, height, weight, occasion, desiredEffect, additionalNote, stylingPreference) {
+async function generateRecommendation(imageBuffer, height, weight, occasion, desiredEffect, additionalNote, noMakeup, noHairChange, minimalAccessories) {
     try {
         const base64Image = imageBuffer.toString("base64");
-        console.log( desiredEffect+ " " + desiredEffectMap[desiredEffect]);
+        console.log(desiredEffect + " " + desiredEffectMap[desiredEffect]);
         if (!desiredEffectMap[desiredEffect]) {
             throw new Error(`Invalid desiredEffect: ${desiredEffect}`);
         }
+
+        // Build prompt parts conditionally
+        let promptParts = ["Suggest an outfit for person in image."];
+
+        if (height) {
+            promptParts.push(`Height: ${height}.`);
+        }
+
+        if (weight) {
+            promptParts.push(`Weight: ${weight}.`);
+        }
+
+        if (occasion) {
+            promptParts.push(`Occasion: ${occasion}.`);
+        }
+
+        if (desiredEffect && desiredEffectMap[desiredEffect] && desiredEffectMap[desiredEffect][occasion]) {
+            promptParts.push(`Desired effect from outfit: ${desiredEffectMap[desiredEffect][occasion]}`);
+        }
+
+        promptParts.push((noMakeup) ? 'Do not make or suggest any makeup' : 'Makeup: suggest a make up that suite the person skintone, facial structure and the occasion.')
+
+
+        promptParts.push((noHairChange) ? 'Do not make change to hairstyle' : 'haristyle: suggest a hairstyle that suite the person')
+
+        if (minimalAccessories) {
+            promptParts.push('Accessories: suggest minimal accessories that suite the person')
+        }
+
+        if (additionalNote) {
+            promptParts.push(`Try to incorporate with high priority the following behaviour : ${additionalNote}.`);
+        }
+
+       
+
+        promptParts.push('In "Why it works for you" section list out each items suggested and explain why it is suggested in 1 or 2 lines.');
+
+        const promptText = promptParts.join(' ');
+
         const prompt = [
-            { text: `Suggest an outfit for person in image. Height: ${height || 'not specified'}, weight: ${weight || 'not specified'}, occasion: ${occasion || 'casual'}. desired effect from outfit: ${desiredEffectMap[desiredEffect][occasion] || 'comfortable and stylish.'} Additional note: ${additionalNote || 'None.'} Styling preference: ${stylingPreference || 'None'}. in "Why it works for you section list out each items suggested and explain why it is suggested in 1 or 2 line` },
+            { text: promptText },
             {
                 inlineData: {
                     mimeType: "image/png",

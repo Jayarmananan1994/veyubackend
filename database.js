@@ -37,7 +37,7 @@ async function checkDailyLimit() {
       return { allowed: true, count: 0 };
     }
 
-    if (document.count >= 10) {
+    if (document.count >= 20) {
       return { allowed: false, count: document.count };
     }
 
