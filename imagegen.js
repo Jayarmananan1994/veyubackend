@@ -68,7 +68,7 @@ async function generateRecommendation(imageBuffer, height, weight, occasion, des
             throw new Error(`Invalid desiredEffect: ${desiredEffect}`);
         }
         const prompt = [
-            { text: `Suggest an outfit for person in image. Height: ${height || 'not specified'}, weight: ${weight || 'not specified'}, occasion: ${occasion || 'casual'}. desired effect from outfit: ${desiredEffectMap[desiredEffect][occasion] || 'comfortable and stylish'}. Additional note: ${additionalNote || 'None'}. Styling preference: ${stylingPreference || 'None'}. in Why it works for you section list out each items suggested and explain why it is suggested in 1 or 2 line` },
+            { text: `Suggest an outfit for person in image. Height: ${height || 'not specified'}, weight: ${weight || 'not specified'}, occasion: ${occasion || 'casual'}. desired effect from outfit: ${desiredEffectMap[desiredEffect][occasion] || 'comfortable and stylish.'} Additional note: ${additionalNote || 'None.'} Styling preference: ${stylingPreference || 'None'}. in "Why it works for you section list out each items suggested and explain why it is suggested in 1 or 2 line` },
             {
                 inlineData: {
                     mimeType: "image/png",
@@ -236,7 +236,7 @@ async function generateRecommendation(imageBuffer, height, weight, occasion, des
                             },
                             propertyOrdering: ["outfit", "makeup", "hairstyle", "accessories"],
                         },
-                        reasons: {
+                        whyItWorks: {
                             type: Type.ARRAY,
                             items: {
                                 type: Type.STRING,
@@ -246,7 +246,7 @@ async function generateRecommendation(imageBuffer, height, weight, occasion, des
                             type: Type.STRING,
                         },
                     },
-                    propertyOrdering: ["recommendations", "reasons", "appreciationMessage"],
+                    propertyOrdering: ["recommendations", "whyItWorks", "appreciationMessage"],
                 },
             }
         });
@@ -283,6 +283,7 @@ async function generateImage(recommendations, imageData) {
             if (part.text) {
                 console.log('Generated text:', part.text);
             } else if (part.inlineData) {
+                console.log('Generated inline data of type:', part.inlineData.mimeType);
                 const generatedImageData = part.inlineData.data;
                 return {
                     success: true,
